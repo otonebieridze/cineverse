@@ -32,7 +32,7 @@ Speed is a core requirement, not a later optimization.
 - Fetch independent data in parallel with `Promise.all`. Avoid request waterfalls.
 - Give every data-driven route a `loading.tsx` and use `<Suspense>` so the UI appears immediately and data streams in.
 - Navigate with `next/link` only (never plain `<a>` or `router.push` for internal links) so prefetching works.
-- Use `next/image` with accurate `sizes`. Use `fetchPriority="high"` (or `preload`) only on the above-the-fold image that is the LCP candidate; `priority` is deprecated in Next.js 16.
+- Use `next/image` for every image. Images are served unoptimized straight from TMDB's CDN (`images.unoptimized: true`; the Vercel Hobby optimizer quota is too small), so `sizes` has no effect: pick the TMDB size in `getImageUrl` to cover the displayed width at 2x. Use `fetchPriority="high"` (or `preload`) only on the above-the-fold image that is the LCP candidate; `priority` is deprecated in Next.js 16.
 - Use `next/font` for fonts. No layout shift.
 - Keep client bundles small: avoid heavy dependencies, and lazy-load large client-only code with `next/dynamic`.
 - Do not add a dependency without a clear reason.

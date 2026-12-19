@@ -35,7 +35,6 @@ export function WatchProviderGroups({ groups }: WatchProviderGroupsProps) {
                       alt=""
                       width={44}
                       height={44}
-                      unoptimized
                       className="size-11 rounded-lg"
                     />
                   ) : (
