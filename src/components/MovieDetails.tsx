@@ -16,7 +16,7 @@ function formatRuntime(minutes: number): string {
 }
 
 export function MovieDetails({ movie }: MovieDetailsProps) {
-  const backdropUrl = getImageUrl(movie.backdrop_path, "w1280");
+  const backdropUrl = getImageUrl(movie.backdrop_path, "w780");
   const posterUrl = getImageUrl(movie.poster_path, "w500");
   const year = movie.release_date.slice(0, 4);
   const rating = movie.vote_average.toFixed(1);

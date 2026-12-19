@@ -12,7 +12,7 @@ type MovieCardProps = {
 };
 
 export function MovieCard({ movie, loading, fetchPriority }: MovieCardProps) {
-  const posterUrl = getImageUrl(movie.poster_path, "w500");
+  const posterUrl = getImageUrl(movie.poster_path, "w342");
   const year = movie.release_date.slice(0, 4);
   const rating = movie.vote_average.toFixed(1);
 
