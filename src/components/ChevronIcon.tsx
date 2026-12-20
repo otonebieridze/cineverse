@@ -1,7 +1,13 @@
 type ChevronIconProps = {
-  direction: "left" | "right";
+  direction: "left" | "right" | "down";
   className?: string;
 };
+
+const ROTATION_CLASS_NAMES = {
+  left: "rotate-180",
+  right: "",
+  down: "rotate-90",
+} as const;
 
 export function ChevronIcon({ direction, className = "" }: ChevronIconProps) {
   return (
@@ -13,7 +19,7 @@ export function ChevronIcon({ direction, className = "" }: ChevronIconProps) {
       strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`${direction === "left" ? "rotate-180" : ""} ${className}`}
+      className={`${ROTATION_CLASS_NAMES[direction]} ${className}`}
     >
       <path d="m9 6 6 6-6 6" />
     </svg>

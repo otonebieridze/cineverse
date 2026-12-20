@@ -1,6 +1,7 @@
 import Form from "next/form";
 import Link from "next/link";
 import { Button } from "@/components/Button";
+import { Select } from "@/components/Select";
 import {
   type BrowseFilters,
   DEFAULT_SORT,
@@ -72,13 +73,13 @@ export function BrowseFiltersForm({ filters, currentYear }: BrowseFiltersFormPro
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <label className="col-span-2 sm:col-span-1">
             <span className={LABEL_CLASS_NAME}>Sort by</span>
-            <select name="sort" defaultValue={filters.sort} className={FIELD_CLASS_NAME}>
+            <Select name="sort" defaultValue={filters.sort} className="mt-2">
               {SORT_OPTIONS.map(({ value, label }) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
 
           <label>
@@ -111,18 +112,14 @@ export function BrowseFiltersForm({ filters, currentYear }: BrowseFiltersFormPro
 
           <label className="col-span-2 sm:col-span-1">
             <span className={LABEL_CLASS_NAME}>Minimum rating</span>
-            <select
-              name="rating"
-              defaultValue={filters.minRating ?? ""}
-              className={FIELD_CLASS_NAME}
-            >
+            <Select name="rating" defaultValue={filters.minRating ?? ""} className="mt-2">
               <option value="">Any rating</option>
               {MIN_RATING_OPTIONS.map((rating) => (
                 <option key={rating} value={rating}>
                   {rating}+
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
 

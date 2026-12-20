@@ -2,6 +2,7 @@
 
 import { type ChangeEvent, useEffect, useState, useSyncExternalStore } from "react";
 import { ExternalLink } from "@/components/ExternalLink";
+import { Select } from "@/components/Select";
 import { WatchProviderGroups } from "@/components/WatchProviderGroups";
 import {
   WATCH_PROVIDERS_BODY_CLASS_NAME,
@@ -77,17 +78,13 @@ export function WatchProviders({ data }: WatchProvidersProps) {
     <div className={WATCH_PROVIDERS_BODY_CLASS_NAME}>
       <label className="block w-full sm:w-72">
         <span className="text-sm font-medium text-muted">Country</span>
-        <select
-          value={region}
-          onChange={handleChange}
-          className="mt-2 h-11 w-full rounded-full border border-border bg-background px-4 text-sm"
-        >
+        <Select value={region} onChange={handleChange} className="mt-2">
           {options.map(({ code, name }) => (
             <option key={code} value={code}>
               {name}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
 
       {watchRegion ? (

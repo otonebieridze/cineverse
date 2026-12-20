@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
-import { preconnect } from "react-dom";
 import { FavoritesHydrator } from "@/components/FavoritesHydrator";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -37,12 +36,13 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  // Images load straight from TMDB's CDN, so open the connection early for the LCP image.
-  preconnect("https://image.tmdb.org");
-
   return (
     <html lang="en" className={`${geistSans.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
+        {/* Images load straight from TMDB's CDN, so open the connection early. A <link>
+            element (React hoists it into <head>) is sent once, in the HTML; ReactDOM's
+            preconnect() goes to a Link header and is repeated by the client after hydration. */}
+        <link rel="preconnect" href="https://image.tmdb.org" />
         <SkipLink />
         <SiteHeader />
         <main id={MAIN_CONTENT_ID} className="flex-1 scroll-mt-16">

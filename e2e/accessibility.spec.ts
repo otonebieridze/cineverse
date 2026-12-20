@@ -84,6 +84,22 @@ test.describe("accessibility", () => {
     await expectNoAccessibilityViolations(page);
   });
 
+  test("browse at a tablet width with the genre row scrolled has no accessibility violations", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.goto("/movies");
+    await waitForContent(page);
+    const forward = page.getByRole("button", { name: "Scroll Genres forward" });
+    const back = page.getByRole("button", { name: "Scroll Genres back" });
+    await expect(forward).toHaveAttribute("aria-disabled", "false");
+
+    await forward.click();
+    await expect(back).toHaveAttribute("aria-disabled", "false");
+
+    await expectNoAccessibilityViolations(page);
+  });
+
   test("movie details where to watch has no accessibility violations", async ({ page }) => {
     await page.goto("/movie/550");
     await waitForContent(page);

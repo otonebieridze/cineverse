@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GenreFilter } from "@/components/GenreFilter";
 import type { BrowseFilters } from "@/lib/browseFilters";
 import type { Genre } from "@/types/tmdb";
@@ -29,10 +29,43 @@ function linkParams(name: string): URLSearchParams {
 }
 
 describe("GenreFilter", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("renders a navigation landmark named Genres", () => {
     render(<GenreFilter genres={GENRES} filters={NO_FILTERS} />);
 
     expect(screen.getByRole("navigation", { name: "Genres" })).toBeInTheDocument();
+  });
+
+  it("makes the genre row a focusable scroll region with arrows only while it overflows", () => {
+    render(<GenreFilter genres={GENRES} filters={NO_FILTERS} />);
+    // jsdom has no layout, so the row starts out measured as fitting, like the wrapped desktop row.
+    const region = screen.getByRole("region", { name: "Genres" });
+    expect(region).not.toHaveAttribute("tabindex");
+    expect(within(region).getAllByRole("link")).toHaveLength(GENRES.length + 1);
+    expect(screen.getByRole("button", { name: "Scroll Genres back" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Scroll Genres forward" })).toBeInTheDocument();
+
+    Object.defineProperties(region, {
+      scrollWidth: { configurable: true, value: 1200 },
+      clientWidth: { configurable: true, value: 400 },
+    });
+    fireEvent.scroll(region);
+
+    expect(region).toHaveAccessibleName("Genres, scrollable");
+    expect(region).toHaveAttribute("tabindex", "0");
   });
 
   it("marks All as current when no genre is selected", () => {

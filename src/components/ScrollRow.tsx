@@ -10,6 +10,22 @@ const EDGE_TOLERANCE_PX = 1;
 const BUTTON_CLASS_NAME =
   "absolute top-1/2 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/80 text-foreground shadow-card backdrop-blur transition hover:bg-surface-hover aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:bg-background/80 sm:flex";
 
+const GAP_CLASS_NAMES = {
+  comfortable: "gap-4 sm:gap-6",
+  compact: "gap-2",
+} as const;
+
+// From lg up the row either keeps scrolling edge to edge, or (wrapOnLarge) its items wrap
+// onto lines and the arrows are hidden. Kept apart so no two lg: classes set one property.
+const LARGE_CLASS_NAMES = {
+  scroll: { scroller: "lg:-mx-8 lg:scroll-px-8 lg:px-8", list: "", button: "" },
+  wrap: {
+    scroller: "lg:mx-0 lg:mt-0 lg:overflow-visible lg:px-0 lg:py-1",
+    list: "lg:w-auto lg:flex-wrap",
+    button: "lg:hidden",
+  },
+} as const;
+
 function scrollBehavior(): ScrollBehavior {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 }
@@ -17,14 +33,23 @@ function scrollBehavior(): ScrollBehavior {
 type ScrollRowProps = {
   label: string;
   children: ReactNode;
+  gap?: keyof typeof GAP_CLASS_NAMES;
+  wrapOnLarge?: boolean;
 };
 
-export function ScrollRow({ label, children }: ScrollRowProps) {
+export function ScrollRow({
+  label,
+  children,
+  gap = "comfortable",
+  wrapOnLarge = false,
+}: ScrollRowProps) {
   const regionId = useId();
   const scrollerRef = useRef<HTMLDivElement>(null);
   // Both start false: the server can't measure, so arrows and fades appear after mount.
   const [canScrollBack, setCanScrollBack] = useState(false);
   const [canScrollForward, setCanScrollForward] = useState(false);
+  // Starts true so the server renders a focusable region, which is right on narrow screens.
+  const [overflows, setOverflows] = useState(true);
 
   useEffect(() => {
     const scroller = scrollerRef.current;
@@ -37,6 +62,7 @@ export function ScrollRow({ label, children }: ScrollRowProps) {
       const { scrollLeft, scrollWidth, clientWidth } = scroller;
       setCanScrollBack(scrollLeft > EDGE_TOLERANCE_PX);
       setCanScrollForward(scrollLeft + clientWidth < scrollWidth - EDGE_TOLERANCE_PX);
+      setOverflows(scrollWidth > clientWidth + EDGE_TOLERANCE_PX);
     };
 
     updateEdges();
@@ -82,6 +108,9 @@ export function ScrollRow({ label, children }: ScrollRowProps) {
   const fadeClassName = `${canScrollBack ? "mask-l-from-90% sm:mask-l-from-95%" : ""} ${
     canScrollForward ? "mask-r-from-90% sm:mask-r-from-95%" : ""
   }`;
+  // A wrapped row that fits does not scroll, so it should not be a tab stop.
+  const scrollable = !wrapOnLarge || overflows;
+  const large = LARGE_CLASS_NAMES[wrapOnLarge ? "wrap" : "scroll"];
 
   return (
     <div className="relative">
@@ -89,11 +118,13 @@ export function ScrollRow({ label, children }: ScrollRowProps) {
         ref={scrollerRef}
         id={regionId}
         role="region"
-        aria-label={`${label}, scrollable`}
-        tabIndex={0}
-        className={`-mx-4 -mt-2 snap-x snap-mandatory scroll-px-4 overflow-x-auto overscroll-x-contain px-4 py-2 scrollbar-none sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8 ${fadeClassName}`}
+        aria-label={scrollable ? `${label}, scrollable` : label}
+        tabIndex={scrollable ? 0 : undefined}
+        className={`-mx-4 -mt-2 snap-x snap-mandatory scroll-px-4 overflow-x-auto overscroll-x-contain px-4 py-2 scrollbar-none sm:-mx-6 sm:scroll-px-6 sm:px-6 ${large.scroller} ${fadeClassName}`}
       >
-        <ul className="flex w-max gap-4 *:snap-start sm:gap-6">{children}</ul>
+        <ul className={`flex w-max *:snap-start ${GAP_CLASS_NAMES[gap]} ${large.list}`}>
+          {children}
+        </ul>
       </div>
       {buttons.map(({ direction, name, enabled, icon, position }) => (
         <button
@@ -107,7 +138,7 @@ export function ScrollRow({ label, children }: ScrollRowProps) {
               scrollByPage(direction);
             }
           }}
-          className={`${BUTTON_CLASS_NAME} ${position}`}
+          className={`${BUTTON_CLASS_NAME} ${position} ${large.button}`}
         >
           <ChevronIcon direction={icon} className="size-5" />
         </button>
