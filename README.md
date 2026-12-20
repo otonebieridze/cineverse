@@ -11,7 +11,7 @@ A movie discovery app built with Next.js and the [TMDB API](https://www.themovie
 - **Server-first.** All TMDB requests run on the server with per-endpoint caching, so the API token never reaches the browser.
 - **Accessible.** Lighthouse accessibility score of 100 on every main page, and automated axe checks in CI.
 - **Tested.** Unit, component and end-to-end tests run in GitHub Actions on every pull request.
-- **Fast.** Lighthouse performance between 97 and 99 on every main page (mobile, live site, median of 3 runs, November 2026).
+- **Fast.** Lighthouse performance between 91 and 99 on every main page (mobile, live site, median of 3 runs, December 2026).
 
 ## Tech Stack
 
