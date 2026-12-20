@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScrollRow } from "@/components/ScrollRow";
 import { type BrowseFilters, toBrowseHref } from "@/lib/browseFilters";
 import type { Genre } from "@/types/tmdb";
 
@@ -23,14 +24,11 @@ export function GenreFilter({ genres, filters }: GenreFilterProps) {
   }
 
   return (
-    <nav aria-label="Genres">
+    <nav aria-label="Genres" aria-describedby="genre-filter-hint">
       <p id="genre-filter-hint" className="sr-only">
         Select one or more genres. Movies must match all selected genres.
       </p>
-      <ul
-        aria-describedby="genre-filter-hint"
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
-      >
+      <ScrollRow label="Genres" gap="compact" wrapOnLarge>
         <li className="shrink-0">
           <Link
             href={toBrowseHref({ ...filters, genreIds: [] })}
@@ -56,7 +54,7 @@ export function GenreFilter({ genres, filters }: GenreFilterProps) {
             </li>
           );
         })}
-      </ul>
+      </ScrollRow>
     </nav>
   );
 }

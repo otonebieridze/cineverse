@@ -20,6 +20,24 @@ test.describe("browse", () => {
     await expect(results.getByRole("article").first()).toBeVisible();
   });
 
+  test("scrolls the genre row with arrows below desktop and wraps it on desktop", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.goto("/movies");
+    const back = page.getByRole("button", { name: "Scroll Genres back" });
+    const forward = page.getByRole("button", { name: "Scroll Genres forward" });
+    // The arrows are enabled once the row has been measured after hydration.
+    await expect(forward).toHaveAttribute("aria-disabled", "false");
+
+    await forward.click();
+    await expect(back).toHaveAttribute("aria-disabled", "false");
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(back).toBeHidden();
+    await expect(forward).toBeHidden();
+  });
+
   test("applies sort and minimum rating from the filters panel", async ({ page }) => {
     await page.goto("/movies");
 
